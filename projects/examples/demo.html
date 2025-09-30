@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Screenshot Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            max-width: 540px;
+        }
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        p {
+            font-size: 1.5rem;
+            margin-top: 1rem;
+            opacity: 0.9;
+        }
+        .timestamp {
+            margin-top: 2rem;
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+        .code {
+            margin-top: 2.5rem;
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 0.4rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            background-color: rgba(0, 0, 0, 0.25);
+            display: inline-block;
+        }
+        .code span {
+            color: #ffe58f;
+        }
+    </style>
+    <script>
+        console.log("Demo page loaded successfully!");
+        console.log("Timestamp:", new Date().toISOString());
+        console.log("Verification code: 7158");
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Screenshot Iterator Demo</h1>
+        <p>Autonomous screenshot capture for AI agents</p>
+        <div class="timestamp" id="time"></div>
+        <div class="code" id="code"><span>7158</span></div>
+    </div>
+    <script>
+        document.getElementById('time').textContent = new Date().toLocaleString();
+    </script>
+</body>
+</html>

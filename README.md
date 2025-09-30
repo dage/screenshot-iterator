@@ -33,11 +33,15 @@ Run the example to see the screenshot capture in action:
 python example.py
 ```
 
-This will:
-- Create a demo HTML file in `artifacts/`
-- Capture two screenshots at 1920x1080 resolution
-- Save console logs as JSON
-- Display captured log entries
+This demonstration script writes a throwaway HTML file and all outputs directly into `artifacts/` so you can inspect the results right away.
+
+### Recommended Workflow for Agents
+
+When responding to user requests, follow the same workspace guidance outlined in `AGENTS.md`:
+- Derive a concise project slug from the user's intent (for example, `galaxy-dashboard`).
+- Create a dedicated folder such as `projects/galaxy-dashboard/` and save HTML, CSS, JS, and related assets there.
+- Keep screenshots and render logs in the shared `artifacts/` directory so visual evidence remains centralized.
+- Iterate by updating the project files, recapturing screenshots, and reviewing console logs.
 
 ### API
 
@@ -47,11 +51,23 @@ The core functionality is provided by `screenshot_capture.py`:
 from pathlib import Path
 from screenshot_capture import capture_html, parse_viewport
 
-# Capture screenshots
+project_slug = "galaxy-dashboard"  # derive from the user's intent
+projects_root = Path("projects")
+projects_root.mkdir(exist_ok=True)
+project_dir = projects_root / project_slug
+project_dir.mkdir(exist_ok=True)
+
+artifacts_dir = Path("artifacts")
+artifacts_dir.mkdir(exist_ok=True)
+
+html_path = project_dir / "app.html"
+html_code = "<!DOCTYPE html>..."  # provide the HTML you want to render
+html_path.write_text(html_code)
+
 logs = capture_html(
-    html_path=Path("myfile.html"),
-    out_pngs=[Path("artifacts/shot1.png"), Path("artifacts/shot2.png")],
-    viewport=(1920, 1080),
+    html_path=html_path,
+    out_pngs=[artifacts_dir / "shot1.png", artifacts_dir / "shot2.png"],
+    viewport=parse_viewport("1920x1080"),
     interval_seconds=1.0,
 )
 ```
@@ -74,6 +90,7 @@ See `AGENTS.md` for detailed instructions on how AI coding assistants should use
 - `screenshot_capture.py`: Core Playwright-based screenshot capture with event tracking
 - `example.py`: Demonstration of basic usage
 - `artifacts/`: Gitignored directory for all generated screenshots and logs
+- `projects/`: Created on demand; hosts project-specific workspaces derived from user intent
 - `environment.yml`: Conda environment specification
 - `requirements.txt`: Python package dependencies
 

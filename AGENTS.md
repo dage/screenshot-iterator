@@ -13,6 +13,10 @@ When working with graphical web applications, follow this iteration pattern:
 3. **Analyze screenshot** visually (if you have vision capabilities)
 4. **Iterate** based on visual feedback and console logs
 
+## Project Naming and Workspace
+
+Before writing files, derive a concise project name from the user's goals (for example, `galaxy-dashboard`). Use that slug to create a dedicated folder at the repository root to store the project's HTML, CSS, JavaScript, and related assets. Keep screenshots and render logs in the shared `artifacts/` directory so visual evidence remains centralized for every project.
+
 ## How to Capture Screenshots
 
 ### Basic Usage
@@ -21,14 +25,23 @@ When working with graphical web applications, follow this iteration pattern:
 from pathlib import Path
 from screenshot_capture import capture_html, parse_viewport
 
-# Save HTML to file
-html_path = Path("artifacts/app.html")
+project_slug = "galaxy-dashboard"  # derive from the user's intent
+projects_root = Path("projects")
+projects_root.mkdir(exist_ok=True)
+project_dir = projects_root / project_slug
+project_dir.mkdir(exist_ok=True)
+
+artifacts_dir = Path("artifacts")
+artifacts_dir.mkdir(exist_ok=True)
+
+# Save HTML to file inside the project workspace
+html_path = project_dir / "app.html"
 html_path.write_text(html_code)
 
 # Capture screenshot
 logs = capture_html(
     html_path=html_path,
-    out_pngs=[Path("artifacts/screenshot.png")],
+    out_pngs=[artifacts_dir / "screenshot.png"],
     viewport=parse_viewport("1920x1080"),
     interval_seconds=1.0,
 )
@@ -39,10 +52,11 @@ logs = capture_html(
 For animations or time-based content, capture multiple screenshots:
 
 ```python
+# Continue using artifacts_dir from the basic usage snippet
 screenshots = [
-    Path("artifacts/frame_1.png"),
-    Path("artifacts/frame_2.png"),
-    Path("artifacts/frame_3.png"),
+    artifacts_dir / "frame_1.png",
+    artifacts_dir / "frame_2.png",
+    artifacts_dir / "frame_3.png",
 ]
 
 logs = capture_html(
@@ -85,8 +99,8 @@ for entry in logs:
 ## Iteration Strategy
 
 ### 1. Initial Implementation
-- Create HTML based on requirements
-- Save to `artifacts/`
+- Choose a descriptive project name, create the corresponding folder, and place all working files there
+- Create HTML based on requirements inside that project folder
 - Capture screenshot
 - Analyze visual output
 
@@ -109,7 +123,8 @@ for entry in logs:
 ## Best Practices
 
 ### File Management
-- Always save files to `artifacts/` directory
+- Maintain a dedicated folder per project (e.g., `projects/galaxy-dashboard/`) and store HTML, CSS, JS, and assets there
+- Keep screenshots and logs in the repository-wide `artifacts/` directory to avoid scattering render evidence
 - Use descriptive filenames with timestamps if needed
 - Clean up old artifacts between iterations
 
@@ -135,25 +150,30 @@ from pathlib import Path
 from screenshot_capture import capture_html, parse_viewport
 import json
 
-def iterate_on_html(html_code: str, iteration: int) -> dict:
+def iterate_on_html(html_code: str, iteration: int, project_slug: str) -> dict:
     """Single iteration: save, capture, analyze."""
+    projects = Path("projects")
     artifacts = Path("artifacts")
+    projects.mkdir(exist_ok=True)
     artifacts.mkdir(exist_ok=True)
-    
+
+    project_dir = projects / project_slug
+    project_dir.mkdir(exist_ok=True)
+
     # Save HTML
-    html_file = artifacts / f"iteration_{iteration}.html"
+    html_file = project_dir / f"iteration_{iteration}.html"
     html_file.write_text(html_code)
-    
+
     # Capture screenshot
-    screenshot = artifacts / f"screenshot_{iteration}.png"
+    screenshot = artifacts / f"{project_slug}_screenshot_{iteration}.png"
     logs = capture_html(
         html_path=html_file,
         out_pngs=[screenshot],
         viewport=parse_viewport("1920x1080"),
     )
-    
+
     # Save logs
-    logs_file = artifacts / f"logs_{iteration}.json"
+    logs_file = artifacts / f"{project_slug}_logs_{iteration}.json"
     logs_file.write_text(json.dumps(logs, indent=2))
     
     # Analyze results
@@ -168,8 +188,9 @@ def iterate_on_html(html_code: str, iteration: int) -> dict:
     }
 
 # Example usage in iteration loop
+project_slug = "galaxy-dashboard"  # derive this from the user's intent
 for i in range(3):
-    result = iterate_on_html(current_html, i)
+    result = iterate_on_html(current_html, i, project_slug)
     if not result["has_errors"]:
         print(f"Iteration {i}: Success!")
         break
@@ -212,8 +233,8 @@ If you don't have vision capabilities:
 ## Summary
 
 As an AI agent working with this system:
-1. Write HTML to `artifacts/`
-2. Call `capture_html()` to get screenshots and logs
+1. Derive a project-specific folder name from the user's intent and write HTML, CSS, and JS there
+2. Call `capture_html()` to get screenshots and logs, saving those outputs in `artifacts/`
 3. Analyze results (visually if possible, logs always)
 4. Iterate based on feedback
 5. Repeat until requirements are met
